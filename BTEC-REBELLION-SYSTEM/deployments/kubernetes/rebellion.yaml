@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: btec-rebel-backend
+  labels:
+    app: btec-rebel
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: btec-rebel-backend
+  template:
+    metadata:
+      labels:
+        app: btec-rebel-backend
+    spec:
+      containers:
+      - name: backend
+        image: btec-rebel-backend:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: btec-secrets
+              key: database-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: btec-secrets
+              key: jwt-secret
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: btec-rebel-service
+spec:
+  selector:
+    app: btec-rebel-backend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 3000
+  type: LoadBalancer
