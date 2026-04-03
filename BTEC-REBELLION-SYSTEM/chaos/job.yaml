@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: chaos-monkey
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: chaos
+            image: btec-chaos:latest
+            command: ["python", "chaos_monkey.py"]
+          restartPolicy: OnFailure
